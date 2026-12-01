@@ -1,0 +1,15 @@
+.search-bar {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.search-bar .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-bar .btn {
+  min-height: 48px;
+  flex-shrink: 0;
+}

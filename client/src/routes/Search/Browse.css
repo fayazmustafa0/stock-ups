@@ -1,0 +1,39 @@
+.browse-search {
+  margin-top: 28px;
+  max-width: 40rem;
+}
+
+.browse-note {
+  margin-top: 24px;
+}
+
+.results {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 48rem;
+  border-top: 1px solid var(--line);
+}
+
+.result {
+  display: grid;
+  grid-template-columns: 7rem 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.result-symbol {
+  font-weight: 600;
+}
+
+.result-type {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 520px) {
+  .result { grid-template-columns: 1fr auto; }
+  .result-name { grid-column: 1 / -1; grid-row: 2; color: var(--muted); }
+}

@@ -1,0 +1,67 @@
+.auth {
+  max-width: 26rem;
+  margin-inline: auto;
+  padding-block: clamp(32px, 7vw, 72px);
+}
+
+.auth h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.auth-lede {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 420px) {
+  .field-row { grid-template-columns: 1fr; }
+}
+
+.form-error {
+  padding: 10px 12px;
+  border-left: 3px solid var(--down);
+  background: var(--surface);
+  color: var(--down);
+  font-size: 0.95rem;
+}
+
+.form-notice {
+  margin-top: 20px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--up);
+  background: var(--surface);
+  color: var(--up);
+  font-size: 0.95rem;
+}
+
+.auth-switch {
+  margin-top: 24px;
+  color: var(--muted);
+}

@@ -1,0 +1,47 @@
+/* Left-aligned reading column inside the shared page container */
+.home {
+  max-width: 46rem;
+  padding-block: clamp(40px, 8vw, 88px) 64px;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 8vw, 4.75rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.hero-lede {
+  margin-top: 24px;
+  max-width: 54ch;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.signup-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 40px;
+  padding-block: 20px;
+  border-block: 1px solid var(--line);
+}
+
+.signup-prompt strong {
+  font-weight: 600;
+}
+
+.home-search {
+  margin-top: 40px;
+}
+
+.home-search h2 {
+  margin-bottom: 12px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}

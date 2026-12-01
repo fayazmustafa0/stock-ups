@@ -1,31 +1,3 @@
-
-/*
- *
- * API Structure for the front end to talk to the backend.
- *
- *
- * /api/users (POST) -> Create a new user (signup)
- * /api/users (GET) -> Get all registered users
- * /api/users/login (POST) {username, password} -> Login
- *
- * /api/projects (POST) {name, description, status, project_lead_id} -> Create a new project
- * /api/projects (GET) -> Get all projects (each includes its project lead)
- *
- * /api/projects/:projectId/members (GET) -> Get all members of a project
- * /api/projects/:projectId/members (POST) {user_id} -> Add a member to a project
- * /api/projects/:projectId/members/:userId (DELETE) -> Remove a member from a project (rejected if they still have stories there)
- *
- * /api/projects/:projectId/stories (GET) -> Get the backlog (all user stories) of a project
- * /api/projects/:projectId/stories (POST) {title, description, priority, assigned_user_id} -> Add a story (status starts as "To Do")
- * /api/projects/:projectId/stories/:storyId (PUT) {title, description, priority, status, assigned_user_id} -> Edit a story
- * /api/projects/:projectId/stories/:storyId (DELETE) -> Delete a story
- *
- *
- * Collections: users, projects, projectmemberships, userstories
- *
- */
-
-
 require("dotenv").config();
 
 
@@ -34,7 +6,7 @@ const express = require("express");
 const cors = require("cors");
 
 const usersRouter = require("./routes/users");
-const projectsRouter = require("./routes/projects");
+const finnhubRouter = require("./routes/finnhub");
 
 const app = express();
 
@@ -48,6 +20,9 @@ app.get("/", (req, res) => {
         message: "Server is running"
     });
 });
+
+/* Market data doesn't need the database, so mount it up front */
+app.use("/api/finnhub", finnhubRouter);
 
 /* Start Server */
 const connectDatabase = async() => {
@@ -74,7 +49,6 @@ const connectDatabase = async() => {
 
     /* Connect to the routers */
     app.use("/api/users", usersRouter);
-    app.use("/api/projects", projectsRouter);
 
     /* Only listen after a succesful connection */
     app.listen(9000, () => {
