@@ -6,6 +6,7 @@ const express = require("express");
 const cors = require("cors");
 
 const usersRouter = require("./routes/users");
+const watchlistRouter = require("./routes/watchlist");
 const finnhubRouter = require("./routes/finnhub");
 
 const app = express();
@@ -39,7 +40,7 @@ const connectDatabase = async() => {
     }
 
     /* Access db */
-    const db = client.db("pa2");
+    const db = client.db("stockups_test");
 
     /* Inject db into routes */
     app.use((req, res, next) => {
@@ -49,6 +50,7 @@ const connectDatabase = async() => {
 
     /* Connect to the routers */
     app.use("/api/users", usersRouter);
+    app.use("/api/watchlist", watchlistRouter);
 
     /* Only listen after a succesful connection */
     app.listen(9000, () => {
