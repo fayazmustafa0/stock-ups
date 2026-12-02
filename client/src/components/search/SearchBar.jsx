@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import Icon from "../Icon";
+import searchIcon from "../../assets/search.svg";
 import "./SearchBar.css";
 
 /* Sends the visitor to /browse?q=... where the results are listed */

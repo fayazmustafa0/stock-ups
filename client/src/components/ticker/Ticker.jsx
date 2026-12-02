@@ -72,7 +72,7 @@ const Ticker = () => {
     const items = quotes ?? SYMBOLS.map((symbol) => ({ symbol, pending: true }));
 
     return (
-        <section className="ticker" aria-label="Market snapshot">
+        <section className="ticker">
             <div className="container">
                 <ul className="ticker-row">
                     {items.map((quote) => (
@@ -82,7 +82,7 @@ const Ticker = () => {
                     ))}
                 </ul>
                 <p className="ticker-status" role="status">
-                    <span className={`ticker-dot ticker-dot-${status}`} aria-hidden="true" />
+                    <span className={`ticker-dot ticker-dot-${status}`} />
                     {STATUS_TEXT[status]}
                 </p>
             </div>
@@ -113,9 +113,7 @@ const TickerCell = ({ quote }) => {
             <span className="ticker-price">{priceFormat.format(quote.price)}</span>
             <span className={`ticker-change ${direction}`}>
                 <span className="sr-only">{spoken}</span>
-                <span aria-hidden="true">
-                    {arrow} {amount} ({percent}%)
-                </span>
+                <span>{arrow} {amount} ({percent}%)</span>
             </span>
         </Link>
     );
