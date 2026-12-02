@@ -7,6 +7,7 @@ const cors = require("cors");
 
 const usersRouter = require("./routes/users");
 const finnhubRouter = require("./routes/finnhub");
+const watchlistRouter = require("./routes/watchlist");
 
 const app = express();
 
@@ -49,6 +50,7 @@ const connectDatabase = async() => {
 
     /* Connect to the routers */
     app.use("/api/users", usersRouter);
+    app.use("/api/watchlist", watchlistRouter);
 
     /* Only listen after a succesful connection */
     app.listen(9000, () => {
