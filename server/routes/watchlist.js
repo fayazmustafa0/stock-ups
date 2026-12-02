@@ -1,81 +1,52 @@
 const express = require("express");
 const router = express.Router();
 
-const normalizeUserKey = (userId) => String(userId ?? "").toLowerCase().trim();
-const normalizeSymbol = (symbol) => String(symbol ?? "").toUpperCase().trim();
-
 router.get("/:userId", async (req, res) => {
-    const userId = normalizeUserKey(req.params.userId);
-    if (!userId) {
-        return res.status(400).json({ message: "User ID is required." });
-    }
-
     try {
-        const watchlistCollection = req.db.collection("watchlist");
-        const items = await watchlistCollection
-            .find({ userId })
-            .sort({ dateAdded: -1 })
-            .toArray();
+        const stocks = await req.db.collection("watchlist")
+            .find({ userId: req.params.userId }).toArray();
 
-        return res.status(200).json({ data: items });
+        res.json({ data: stocks });
     } catch (error) {
-        console.error(error);
-        return res.status(500).json({ message: "Failed to load watchlist." });
+        res.status(500).json({ message: "Server error" });
     }
 });
 
-router.post("/:userId", async (req, res) => {
-    const userId = normalizeUserKey(req.params.userId);
-    const symbol = normalizeSymbol(req.body?.symbol);
-    const description = String(req.body?.description ?? req.body?.name ?? symbol).trim();
+router.post("/", async (req, res) => {
+    const { userId, symbol, description } = req.body;
 
     if (!userId || !symbol) {
-        return res.status(400).json({ message: "User ID and stock symbol are required." });
+        return res.status(400).json({ message: "Missing information" });
     }
 
     try {
-        const watchlistCollection = req.db.collection("watchlist");
-        const existing = await watchlistCollection.findOne({ userId, symbol });
+        await req.db.collection("watchlist").updateOne(
+            { userId, symbol },
+            { $setOnInsert: {
+                userId,
+                symbol,
+                description,
+                dateAdded: new Date()
+            }},
+            { upsert: true }
+        );
 
-        if (existing) {
-            return res.status(409).json({ message: `${symbol} is already in your watchlist.` });
-        }
-
-        const entry = {
-            userId,
-            symbol,
-            description,
-            dateAdded: new Date()
-        };
-
-        await watchlistCollection.insertOne(entry);
-        return res.status(201).json({ message: `${symbol} added to watchlist.`, item: entry });
+        res.json({ message: "Stock added to watchlist" });
     } catch (error) {
-        console.error(error);
-        return res.status(500).json({ message: "Failed to save stock to watchlist." });
+        res.status(500).json({ message: "Server error" });
     }
 });
 
 router.delete("/:userId/:symbol", async (req, res) => {
-    const userId = normalizeUserKey(req.params.userId);
-    const symbol = normalizeSymbol(req.params.symbol);
-
-    if (!userId || !symbol) {
-        return res.status(400).json({ message: "User ID and stock symbol are required." });
-    }
-
     try {
-        const watchlistCollection = req.db.collection("watchlist");
-        const result = await watchlistCollection.deleteOne({ userId, symbol });
+        await req.db.collection("watchlist").deleteOne({
+            userId: req.params.userId,
+            symbol: req.params.symbol
+        });
 
-        if (result.deletedCount === 0) {
-            return res.status(404).json({ message: `${symbol} was not found in your watchlist.` });
-        }
-
-        return res.status(200).json({ message: `${symbol} removed from watchlist.` });
+        res.json({ message: "Stock removed" });
     } catch (error) {
-        console.error(error);
-        return res.status(500).json({ message: "Failed to remove stock from watchlist." });
+        res.status(500).json({ message: "Server error" });
     }
 });
 

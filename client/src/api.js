@@ -43,3 +43,17 @@ export const signup = async ({ firstname, lastname, username, password }) =>
         method: "POST",
         body: JSON.stringify({ firstname, lastname, username, password })
     })).message;
+
+export const getWatchlist = async (userId) =>
+    (await request(`/api/watchlist/${encodeURIComponent(userId)}`)).data;
+
+export const addToWatchlist = async (userId, symbol, description) =>
+    await request("/api/watchlist", {
+        method: "POST",
+        body: JSON.stringify({ userId, symbol, description })
+    });
+
+export const removeFromWatchlist = async (userId, symbol) =>
+    await request(`/api/watchlist/${encodeURIComponent(userId)}/${encodeURIComponent(symbol)}`, {
+        method: "DELETE"
+    });

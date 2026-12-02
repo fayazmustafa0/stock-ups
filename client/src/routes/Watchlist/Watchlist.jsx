@@ -1,97 +1,103 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router";
-import { loadWatchlistWithQuotes, removeStockFromWatchlist } from "./WatchlistClient";
+import { getWatchlist, removeFromWatchlist } from "../../api";
 
 const Watchlist = () => {
     const { user } = useOutletContext();
-    const [items, setItems] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const userId = user?._id;
+    const [stocks, setStocks] = useState([]);
     const [error, setError] = useState("");
-    const [removingSymbol, setRemovingSymbol] = useState("");
-
-    const refreshWatchlist = useCallback(async () => {
-        if (!user) return;
-        setLoading(true);
-        setError("");
-        try {
-            const loaded = await loadWatchlistWithQuotes(user);
-            setItems(loaded);
-        } catch (err) {
-            setError(err.message || "Unable to load watchlist.");
-        } finally {
-            setLoading(false);
-        }
-    }, [user]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (!user) {
-            setItems([]);
-            return;
-        }
-        refreshWatchlist();
-    }, [user, refreshWatchlist]);
+        if (!userId) return;
+
+        let cancelled = false;
+        setLoading(true);
+        setError("");
+
+        getWatchlist(userId)
+            .then((data) => {
+                if (!cancelled) setStocks(data);
+            })
+            .catch((err) => {
+                if (!cancelled) setError(err.message);
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+
+        return () => { cancelled = true; };
+    }, [userId]);
 
     const handleRemove = async (symbol) => {
-        setRemovingSymbol(symbol);
-        setError("");
         try {
-            await removeStockFromWatchlist(user, symbol);
-            setItems((prev) => prev.filter((item) => item.symbol !== symbol));
+            await removeFromWatchlist(userId, symbol);
+            setStocks((previous) =>
+                previous.filter((stock) => stock.symbol !== symbol)
+            );
+            setError("");
         } catch (err) {
-            setError(err.message || `Could not remove ${symbol}.`);
-        } finally {
-            setRemovingSymbol("");
+            setError(err.message);
         }
     };
-
-    if (!user) {
-        return (
-            <main className="container page">
-                <h1>Your watchlist</h1>
-                <p className="page-lede">Log in to see the stocks you follow.</p>
-                <p style={{ marginTop: 24, display: "flex", gap: 12, flexWrap: "wrap" }}>
-                    <Link to="/login" className="btn btn-primary">Log in</Link>
-                    <Link to="/signup" className="btn btn-ghost">Create account</Link>
-                </p>
-            </main>
-        );
-    }
 
     return (
         <main className="container page">
             <h1>Your watchlist</h1>
 
-            {loading && <p role="status">Loading watchlist...</p>}
-            {error && <p role="alert" className="form-error">{error}</p>}
+            {!user ? (
+                <>
+                    <p className="page-lede">
+                        Log in to see the stocks you follow.
+                    </p>
+                    <Link to="/login" className="btn btn-primary">
+                        Log in
+                    </Link>
+                </>
+            ) : (
+                <>
+                    <p className="page-lede">
+                        View and manage your saved stocks.
+                    </p>
 
-            {!loading && !error && items.length === 0 && (
-                <p className="page-lede">
-                    Your watchlist is empty. <Link to="/browse">Browse stocks</Link> to find ones you want to follow.
-                </p>
-            )}
+                    {error && <p role="alert">{error}</p>}
+                    {loading && <p>Loading watchlist...</p>}
 
-            {!loading && items.length > 0 && (
-                <ul className="watchlist-list">
-                    {items.map((item) => (
-                        <li key={item.symbol} className="watchlist-item">
-                            <span>
-                                <strong>{item.symbol}</strong>
-                                {item.description ? ` — ${item.description}` : ""}
-                            </span>
-                            <span>
-                                {item.price !== null ? `$${item.price.toFixed(2)}` : "Price unavailable"}
-                            </span>
-                            <button
-                                type="button"
-                                className="btn btn-ghost"
-                                onClick={() => handleRemove(item.symbol)}
-                                disabled={removingSymbol === item.symbol}
-                            >
-                                {removingSymbol === item.symbol ? "Removing..." : "Remove"}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
+                    {!loading && !error && stocks.length === 0 && (
+                        <p>
+                            Nothing here yet.{" "}
+                            <Link to="/browse">Browse stocks</Link>
+                        </p>
+                    )}
+
+                    <div style={{ display: "grid", gap: 12, marginTop: 24 }}>
+                        {stocks.map((stock) => (
+                            <div key={stock.symbol}
+                                style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    gap: 16,
+                                    padding: 16,
+                                    border: "1px solid #666",
+                                    borderRadius: 8
+                                }}>
+                                <div>
+                                    <strong>{stock.symbol}</strong>
+                                    <p>{stock.description}</p>
+                                </div>
+
+                                <button
+                                    className="btn btn-ghost"
+                                    onClick={() => handleRemove(stock.symbol)}
+                                >
+                                    Remove
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </>
             )}
         </main>
     );

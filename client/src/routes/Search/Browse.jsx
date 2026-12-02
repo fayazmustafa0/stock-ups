@@ -1,12 +1,29 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
-import { searchSymbols } from "../../api";
+import { useSearchParams, useOutletContext } from "react-router";
+import { searchSymbols, addToWatchlist } from "../../api";
 import SearchBar from "../../components/search/SearchBar";
 import "./Browse.css";
 
 const IDLE = { status: "idle", results: [], error: "" };
 
 const Browse = () => {
+    const { user } = useOutletContext();
+    const [message, setMessage] = useState("");
+
+    const handleAdd = async (stock) => {
+        if (!user) {
+            setMessage("Please log in first.");
+            return;
+        }
+
+        try {
+            await addToWatchlist(user._id, stock.symbol, stock.description);
+            setMessage(stock.symbol + " added to watchlist.");
+        } catch (error) {
+            setMessage(error.message);
+        }
+    };
+
     const [params] = useSearchParams();
     const query = params.get("q")?.trim() ?? "";
     const [state, setState] = useState(IDLE);
@@ -35,6 +52,7 @@ const Browse = () => {
     return (
         <main className="container page">
             <h1>Browse stocks</h1>
+            {message && <p role="status">{message}</p>}
             <p className="page-lede">Search by company name or ticker symbol.</p>
 
             <div className="browse-search">
@@ -54,6 +72,12 @@ const Browse = () => {
                             <span className="result-symbol">{match.symbol}</span>
                             <span className="result-name">{match.description}</span>
                             <span className="result-type">{match.type}</span>
+                            <button
+                                className="btn btn-primary btn-sm"
+                                onClick={() => handleAdd(match)}
+                            >
+                                Add to Watchlist
+                            </button>
                         </li>
                     ))}
                 </ul>

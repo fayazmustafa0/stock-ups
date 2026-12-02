@@ -6,6 +6,7 @@ const express = require("express");
 const cors = require("cors");
 
 const usersRouter = require("./routes/users");
+const watchlistRouter = require("./routes/watchlist");
 const finnhubRouter = require("./routes/finnhub");
 const watchlistRouter = require("./routes/watchlist");
 
@@ -40,7 +41,7 @@ const connectDatabase = async() => {
     }
 
     /* Access db */
-    const db = client.db("pa2");
+    const db = client.db("stockups_test");
 
     /* Inject db into routes */
     app.use((req, res, next) => {
